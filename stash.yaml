@@ -7,7 +7,7 @@ proxies:
       name: 🇺🇸 美国-1,
       server: 127.0.0.1,
       port: 443,
-      type: vmess,
+      type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
       alterId: 0,
       cipher: auto,
@@ -16,7 +16,7 @@ proxies:
       name: 🇺🇸 美国-2,
       server: 127.0.0.1,
       port: 443,
-      type: vmess,
+      type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
       alterId: 0,
       cipher: auto,
@@ -25,7 +25,7 @@ proxies:
       name: 🇺🇸 美国-3,
       server: 127.0.0.1,
       port: 443,
-      type: vmess,
+      type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
       alterId: 0,
       cipher: auto,
@@ -34,7 +34,7 @@ proxies:
       name: 🇺🇸 美国-4,
       server: 127.0.0.1,
       port: 443,
-      type: vmess,
+      type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
       alterId: 0,
       cipher: auto,
@@ -43,7 +43,7 @@ proxies:
       name: 🇨🇭 瑞士-1,
       server: 127.0.0.1,
       port: 443,
-      type: vmess,
+      type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
       alterId: 0,
       cipher: auto,
@@ -52,7 +52,7 @@ proxies:
       name: 🇨🇭 瑞士-2,
       server: 127.0.0.1,
       port: 443,
-      type: vmess,
+      type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
       alterId: 0,
       cipher: auto,
@@ -379,7 +379,6 @@ pr:
         🇯🇵 JP,
         🇼🇸 TW,
         🇸🇬 SG,
-        🇰🇷 KR,
         🎯 手选节点,
         DIRECT,
       ],
@@ -389,14 +388,14 @@ proxy-groups:
   - {
       name: 🚀 手选主流,
       type: select,
-      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG, 🇰🇷 KR],
+      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG],
     }
   - {
       name: 🎯 手选节点,
       type: select,
       use: [KKK],
       include-all: false,
-      filter: "^((?!(美|US|日本|JP|🇯🇵|台|TW|港|HK|韩|韓|朝|KR|新加坡|狮|獅|SG|瑞士|免费|试用|更新|海外|失联|流量)).)*$",
+      filter: "^((?!(美|US|日本|JP|🇯🇵|台|TW|港|HK|新加坡|狮|獅|SG|瑞士|免费|试用|更新|海外|失联|流量)).)*$",
     }
   # - {
   #     name: 🏎️ 速度优选,
@@ -405,24 +404,24 @@ proxy-groups:
   #     lazy: true,
   #     tolerance: 50,
   #     interval: 300,
-  #     filter: "(?=.*(美|US|(?i)States|American|港|HK|(?i)Hong|日本|JP|🇯🇵|(?i)Japan|台|TW|(?i)Taiwan|新|狮|獅|SG|(?i)Singapore|韩|韓|朝|KR|(?i)Korea))^((?!(免费|试用|更新|海外|失联|流量)).)*$",
+  #     filter: "(?=.*(美|US|(?i)States|American|港|HK|(?i)Hong|日本|JP|🇯🇵|(?i)Japan|台|TW|(?i)Taiwan|新|狮|獅|SG|(?i)Singapore))^((?!(免费|试用|更新|海外|失联|流量)).)*$",
   #   }
   # - {
   #     name: 🚑 故障转移,
   #     type: fallback,
   #     interval: 300,
-  #     proxies: [🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG, 🇰🇷 KR, 🇭🇰 HK],
+  #     proxies: [🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG, 🇭🇰 HK],
   #   }
   - {
       name: GMedia,
       type: select,
-      proxies: [🏴‍☠️ CF, 🇺🇸 US, 🇯🇵 JP, 🇭🇰 HK, 🇼🇸 TW, 🇸🇬 SG, 🇰🇷 KR],
+      proxies: [🏴‍☠️ CF, 🇺🇸 US, 🇯🇵 JP, 🇭🇰 HK, 🇼🇸 TW, 🇸🇬 SG],
       icon: "https://raw.githubusercontent.com/Vbaethon/HOMOMIX/refs/heads/main/Icon/Color/Large/Pornhub.png",
     }
   - {
       name: AI,
       type: select,
-      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG, 🇰🇷 KR],
+      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG],
       icon: "https://raw.githubusercontent.com/Vbaethon/HOMOMIX/refs/heads/main/Icon/Color/Large/AI.png",
     }
   - {
@@ -444,7 +443,7 @@ proxy-groups:
   - {
       name: AppleAI,
       type: select,
-      proxies: [🚀 手选主流, 🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG, 🇰🇷 KR],
+      proxies: [🚀 手选主流, 🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG],
       icon: "https://raw.githubusercontent.com/Vbaethon/HOMOMIX/refs/heads/main/Icon/Color/Large/Apple.png",
     }
   - {
@@ -490,7 +489,7 @@ proxy-groups:
       type: fallback,
       url: "https://cp.cloudflare.com/generate_204",
       interval: 300,
-      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🏴‍☠️ CF, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG, 🇰🇷 KR],
+      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🏴‍☠️ CF, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG],
     }
 
   - {
@@ -560,16 +559,6 @@ proxy-groups:
       tolerance: 100,
       interval: 600,
       filter: "(?=.*(新|狮|獅|SG|(?i)Singapore))^((?!(免费|试用|更新|海外)).)*$",
-    }
-  - {
-      name: 🇰🇷 KR,
-      type: url-test,
-      url: "https://cp.cloudflare.com/generate_204",
-      use: [KKK],
-      lazy: true,
-      tolerance: 100,
-      interval: 600,
-      filter: "(?=.*(韩|韓|朝|KR|(?i)Korea))^((?!(免费|试用|更新|海外)).)*$",
     }
   - {
       name: 🏴‍☠️ CF,
