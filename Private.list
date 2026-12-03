@@ -15,23 +15,23 @@ HOST-SUFFIX,intercom-chat.com,🚀 手选主流
 HOST-SUFFIX,intercom-sheets.com,🚀 手选主流
 
 # ---------------- 1. 国外加密 DNS 与 Wi-Fi Calling ----------------
-# 应用发起的海外 DNS 连接走手选主流；QX 内置 DNS 不保证服从这些规则。
-HOST-SUFFIX,dns.google,🚀 手选主流
-HOST-SUFFIX,1dot1dot1dot1.cloudflare-dns.com,🚀 手选主流
-HOST-SUFFIX,cloudflare-dns.com,🚀 手选主流
-HOST-SUFFIX,dot.sb,🚀 手选主流
-HOST-SUFFIX,doh.dns.sb,🚀 手选主流
-HOST-SUFFIX,dns.quad9.net,🚀 手选主流
-HOST-SUFFIX,dns.umbrella.com,🚀 手选主流
-HOST-SUFFIX,doh.opendns.com,🚀 手选主流
+# 应用发起的海外 DNS 连接走 🛡️ DoH容灾（默认 US+，故障自动切换）；QX 内置 DNS 不保证服从这些规则。
+HOST-SUFFIX,dns.google,🛡️ DoH容灾
+HOST-SUFFIX,1dot1dot1dot1.cloudflare-dns.com,🛡️ DoH容灾
+HOST-SUFFIX,cloudflare-dns.com,🛡️ DoH容灾
+HOST-SUFFIX,dot.sb,🛡️ DoH容灾
+HOST-SUFFIX,doh.dns.sb,🛡️ DoH容灾
+HOST-SUFFIX,dns.quad9.net,🛡️ DoH容灾
+HOST-SUFFIX,dns.umbrella.com,🛡️ DoH容灾
+HOST-SUFFIX,doh.opendns.com,🛡️ DoH容灾
 HOST-SUFFIX,hk-hkg.doh.sb,🇭🇰 HK
-IP-CIDR,8.8.8.8/32,🚀 手选主流,no-resolve
-IP-CIDR,8.8.4.4/32,🚀 手选主流,no-resolve
-IP-CIDR,1.1.1.1/32,🚀 手选主流,no-resolve
-IP-CIDR,1.0.0.1/32,🚀 手选主流,no-resolve
-IP-CIDR,185.222.222.222/32,🚀 手选主流,no-resolve
-IP-CIDR,208.67.222.222/32,🚀 手选主流,no-resolve
-IP-CIDR,208.67.220.220/32,🚀 手选主流,no-resolve
+IP-CIDR,8.8.8.8/32,🛡️ DoH容灾,no-resolve
+IP-CIDR,8.8.4.4/32,🛡️ DoH容灾,no-resolve
+IP-CIDR,1.1.1.1/32,🛡️ DoH容灾,no-resolve
+IP-CIDR,1.0.0.1/32,🛡️ DoH容灾,no-resolve
+IP-CIDR,185.222.222.222/32,🛡️ DoH容灾,no-resolve
+IP-CIDR,208.67.222.222/32,🛡️ DoH容灾,no-resolve
+IP-CIDR,208.67.220.220/32,🛡️ DoH容灾,no-resolve
 
 # 美国 T-Mobile / Ultra Mobile Wi-Fi Calling
 HOST-SUFFIX,epdg.epc.mnc260.mcc310.pub.3gppnetwork.org,🚀 手选主流
@@ -264,6 +264,9 @@ HOST-SUFFIX,tapngo.com.hk,🇭🇰 HK
 HOST-SUFFIX,mifinity.com,🇭🇰 HK
 
 # ---------------- 6. 香港金融机构与常用直连白名单 (保持当前 DIRECT，与 Private_DIRECT.yaml 同步) ----------------
+# 自建节点与订阅域名强制直连 (防代理套代理与测速环路)
+HOST-SUFFIX,yinlei.live,DIRECT
+HOST-SUFFIX,yinlei.art,DIRECT
 # 注: 欧洲数字银行与国际金融已统一收敛至 Finance.list，避免跨文件重复维护
 HOST-SUFFIX,alipayhk.com,DIRECT
 HOST-SUFFIX,alipay.hk,DIRECT

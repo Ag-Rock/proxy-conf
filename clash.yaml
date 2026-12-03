@@ -71,7 +71,7 @@ tcp-concurrent: true
 log-level: info
 find-process-mode: strict
 # global-client-fingerprint: chrome (已按新版 Mihomo 要求迁移至节点 client-fingerprint)
-keep-alive-idle: 600
+keep-alive-idle: 15
 keep-alive-interval: 15
 
 # GeoData 模式（更快的规则匹配）
@@ -167,11 +167,15 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
+  # 默认兜底使用海外纯净 DoH（所有国内及直连加速域名由下方 nameserver-policy 优先命中阿里/腾讯 DoH，兼顾效率与防泄漏）
   nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://cloudflare-dns.com/dns-query
+    - https://dns.google/dns-query
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+    - 223.5.5.5
+    - 119.29.29.29
   direct-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
@@ -191,8 +195,10 @@ dns:
       ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"]
     "+.mask.icloud.com,+.mask-h2.icloud.com,+.mask-api.icloud.com,+.mask.apple-dns.net,+.mask-api.fe.apple-dns.net,+.icloud-och.com,+.apple-relay.apple.com,+.apple-relay.cloudflare.com,+.apple-relay.fastly-edge.com,+.apple-relay.akamaized.net,gspe1-ssl.ls.apple.com,gspe19-ssl.ls.apple.com,gspe35-ssl.ls.apple.com,gspe79-ssl.ls.apple.com,configuration.ls.apple.com,iphone-ld.apple.com,location.microsoft.com":
       ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"]
-    # 2. 个人直连白名单、苹果/微软/Xbox/主机服务与满速 CDN、Spotify 直连 CDN 及大陆域名 -> 国内 DoH (毫秒级解析防超时，且保障 DIRECT 直连命中国内/亚太节点)
+    # 2. 个人直连白名单、自建节点域名、苹果/微软/Xbox/主机服务与满速 CDN、Spotify 直连 CDN 及大陆域名 -> 国内 DoH (毫秒级解析防超时，且保障 DIRECT 直连命中国内/亚太节点)
     "rule-set:AgPrivate":
+      ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
+    "+.yinlei.live,+.yinlei.art":
       ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
     "+.appldnld.apple.com,+.mesu.apple.com,+.gdmf.apple.com,+.swscan.apple.com,+.swcdn.apple.com,+.swdist.apple.com,+.oscdn.apple.com,+.osrecovery.apple.com,+.mzstatic.com,+.cdn-apple.com,+.aaplimg.com,iosapps.itunes.apple.com,osxapps.itunes.apple.com,upp.itunes.apple.com,supportdownload.apple.com,download.developer.apple.com,+.icloud.com,+.icloud-content.com,+.icloud.com.cn,+.me.com,+.push.apple.com,+.ess.apple.com,+.identity.apple.com,+.gs-loc.apple.com,+.music.apple.com,+.blobstore.apple.com,aod.itunes.apple.com,aod-ssl.itunes.apple.com,audio.itunes.apple.com,audio-ssl.itunes.apple.com,streamingaudio.itunes.apple.com,mvod.itunes.apple.com,musicstatus.itunes.apple.com,play.itunes.apple.com,client-api.itunes.apple.com":
       ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
@@ -335,67 +341,101 @@ proxy-groups:
     }
 
   - {
+      name: 🛡️ DoH容灾,
+      type: fallback,
+      url: "https://cp.cloudflare.com/generate_204",
+      interval: 300,
+      timeout: 5000,
+      max-failed-times: 2,
+      proxies: [🇺🇸 US+, 🇺🇸 US, 🇯🇵 JP, 🇸🇬 SG, 🇭🇰 HK],
+    }
+
+  - {
       name: 🇺🇸 US+,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       lazy: true,
-      tolerance: 50,
-      interval: 600,
+      tolerance: 150,
+      interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       proxies: [🇺🇸 美国-1, 🇺🇸 美国-2, 🇺🇸 美国-3, 🇺🇸 美国-4],
     }
   - {
       name: 🇨🇭 CH+,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       lazy: true,
-      tolerance: 50,
-      interval: 600,
+      tolerance: 150,
+      interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       proxies: [🇨🇭 瑞士-1, 🇨🇭 瑞士-2],
     }
   - {
       name: 🇺🇸 US,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       use: [KKK],
-      tolerance: 50,
+      tolerance: 100,
       interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       filter: "(?=.*(美|US|(?i)States|American))^((?!(免费|试用|更新|海外|倍率3)).)*$",
     }
   - {
       name: 🇭🇰 HK,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       use: [KKK],
-      tolerance: 50,
+      tolerance: 100,
       interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       filter: "(?=.*(港|HK|(?i)Hong))^((?!(免费|试用|更新|海外|失联)).)*$",
     }
   - {
       name: 🇯🇵 JP,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       use: [KKK],
-      tolerance: 50,
+      tolerance: 100,
       interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       filter: "(?=.*(日本|JP|🇯🇵|(?i)Japan))^((?!(免费|试用|更新|海外)).)*$",
     }
   - {
       name: 🇼🇸 TW,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       use: [KKK],
-      tolerance: 50,
+      tolerance: 100,
       interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       filter: "(?=.*(台|TW|(?i)Taiwan))^((?!(免费|试用|更新|海外)).)*$",
     }
   - {
       name: 🇸🇬 SG,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       use: [KKK],
-      tolerance: 50,
+      tolerance: 100,
       interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       filter: "(?=.*(新|狮|獅|SG|(?i)Singapore))^((?!(免费|试用|更新|海外)).)*$",
     }
   - {
       name: 🇰🇷 KR,
       type: url-test,
+      url: "https://cp.cloudflare.com/generate_204",
       use: [KKK],
-      tolerance: 50,
+      tolerance: 100,
       interval: 300,
+      timeout: 8000,
+      max-failed-times: 3,
       filter: "(?=.*(韩|韓|朝|KR|(?i)Korea))^((?!(免费|试用|更新|海外)).)*$",
     }
   - {
@@ -569,23 +609,23 @@ rules:
   - DOMAIN-SUFFIX,telegram.org,🚀 手选主流
   - GEOSITE,telegram,GMedia
 
-  # 8. 海外加密 DNS 服务器 (走 🚀 手选主流 美国组，确保海外 CDN 解析归属地锁定美国)
-  - DOMAIN-SUFFIX,dns.google,🚀 手选主流
-  - DOMAIN-SUFFIX,1dot1dot1dot1.cloudflare-dns.com,🚀 手选主流
-  - DOMAIN-SUFFIX,dot.sb,🚀 手选主流
-  - DOMAIN-SUFFIX,dns.umbrella.com,🚀 手选主流
-  - DOMAIN-SUFFIX,dns.quad9.net,🚀 手选主流
-  - DOMAIN-SUFFIX,cloudflare-dns.com,🚀 手选主流
-  - DOMAIN-SUFFIX,doh.dns.sb,🚀 手选主流
-  - DOMAIN-SUFFIX,doh.opendns.com,🚀 手选主流
+  # 8. 海外加密 DNS 服务器 (走 🛡️ DoH容灾 组：默认优先 US+ 锁美国归属地，故障时自动切换防 DNS 雪崩)
+  - DOMAIN-SUFFIX,dns.google,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,1dot1dot1dot1.cloudflare-dns.com,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,dot.sb,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,dns.umbrella.com,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,dns.quad9.net,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,cloudflare-dns.com,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,doh.dns.sb,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,doh.opendns.com,🛡️ DoH容灾
   - DOMAIN-SUFFIX,hk-hkg.doh.sb,🇭🇰 HK
-  - IP-CIDR,8.8.8.8/32,🚀 手选主流,no-resolve
-  - IP-CIDR,8.8.4.4/32,🚀 手选主流,no-resolve
-  - IP-CIDR,1.1.1.1/32,🚀 手选主流,no-resolve
-  - IP-CIDR,1.0.0.1/32,🚀 手选主流,no-resolve
-  - IP-CIDR,185.222.222.222/32,🚀 手选主流,no-resolve
-  - IP-CIDR,208.67.222.222/32,🚀 手选主流,no-resolve
-  - IP-CIDR,208.67.220.220/32,🚀 手选主流,no-resolve
+  - IP-CIDR,8.8.8.8/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,8.8.4.4/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,1.1.1.1/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,1.0.0.1/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,185.222.222.222/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,208.67.222.222/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,208.67.220.220/32,🛡️ DoH容灾,no-resolve
 
   # 9. Wi-Fi Calling 自定义规则
   - DOMAIN-SUFFIX,epdg.epc.mnc260.mcc310.pub.3gppnetwork.org,🚀 手选主流
@@ -702,7 +742,7 @@ rule-anchor:
       interval: 86400,
       behavior: ipcidr,
       format: mrs,
-      proxy: 🚀 手选主流,
+      proxy: 🛡️ DoH容灾,
     }
   domain:
     &domain {
@@ -710,7 +750,7 @@ rule-anchor:
       interval: 86400,
       behavior: domain,
       format: mrs,
-      proxy: 🚀 手选主流,
+      proxy: 🛡️ DoH容灾,
     }
   class-yaml:
     &class-yaml {
@@ -718,7 +758,7 @@ rule-anchor:
       interval: 86400,
       behavior: classical,
       format: yaml,
-      proxy: 🚀 手选主流,
+      proxy: 🛡️ DoH容灾,
     }
   class-text:
     &class-text {
@@ -726,7 +766,7 @@ rule-anchor:
       interval: 86400,
       behavior: classical,
       format: text,
-      proxy: 🚀 手选主流,
+      proxy: 🛡️ DoH容灾,
     }
 rule-providers:
   AdvertisingLite:

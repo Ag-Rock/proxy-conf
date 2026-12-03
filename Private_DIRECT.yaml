@@ -2,6 +2,9 @@
 # Private_DIRECT.yaml - 个人定制直连白名单 (Clash Classical YAML 格式)
 # =================================================================
 payload:
+  # 自建节点与订阅域名强制直连 (防代理套代理与测速环路)
+  - DOMAIN-SUFFIX,yinlei.live
+  - DOMAIN-SUFFIX,yinlei.art
   # 香港金融机构与支付服务 (保持当前直连策略)
   - DOMAIN-SUFFIX,bochk.com
   - DOMAIN-SUFFIX,hsbc.com.hk
