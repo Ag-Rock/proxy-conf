@@ -43,7 +43,7 @@
 
 将国内基础服务和海外服务分组管理；实际可用性还取决于账户、地区、设备和服务端限制：
 
-- **`AppleAI`** 负责 Apple Intelligence、私有云计算（PCC）、Siri、听写与搜索，首选 `🚀 手选主流`，候选策略包含 `🚀 手选主流`、`🇺🇸 US+`、`🇨🇭 CH+`、`🇺🇸 US`、`🇯🇵 JP`、`🇼🇸 TW`、`🇸🇬 SG`、`🇰🇷 KR`（剔除香港与直连防锁区）。**`PrivateRelay`** 单独处理引擎捕获并识别的 iCloud 专用代理连接。[Apple 企业网络主机清单](https://support.apple.com/zh-cn/101555)
+- **`AppleAI`** 负责 Apple Intelligence、私有云计算（PCC）、Siri、听写与搜索，首选 `🚀 手选主流`，候选策略包含 `🚀 手选主流`、`🇺🇸 US+`、`🇨🇭 CH+`、`🇺🇸 US`、`🇯🇵 JP`、`🇼🇸 TW`（剔除香港与直连防锁区）。**`PrivateRelay`** 单独处理引擎捕获并识别的 iCloud 专用代理连接。[Apple 企业网络主机清单](https://support.apple.com/zh-cn/101555)
 - 系统是否启用 Private Relay 取决于设备、网络和 VPN 路由。确认策略命中需要连接日志，系统状态需另外查看。[Apple VPN 与隐私说明](https://www.apple.com/uk/legal/privacy/data/en/vpns/)
 - `AI.yaml` 保留跨端共享的 Apple 条目，Clash / Stash 以专用前置规则覆盖。QX 仍使用原有策略，未随之新增这两个组。未确认归属的 Apple 关联主机继续沿原 AI 路径。
 - **`AppleProxy` 策略组（美区专属服务与商店控制面）**：精准剥离 Apple News、Apple TV+ 控制面、Apple Podcasts、Stocks 以及 App Store 搜索与探索页面接口（`amp-api-edge.apps.apple.com` / `search.itunes.apple.com` 等），默认通过 `🚀 手选主流`，其首项为美国自动测速组，出口可能变化（Apple TV+ 纯视频流 `hls-svod.itunes.apple.com` 剥离至 `GMedia`）。
@@ -86,10 +86,10 @@
 | :-------------------------------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------- |
 | `🚀 手选主流`                                             | `select`   | **核心主策略组与全球兜底**。聚合各地区自动测速组与自建节点组，供主流海外控制面、定位服务及未命中细分规则的海外流量兜底调用（默认首选 `🇺🇸 US+`）。 |
 | `🎯 手选节点`                                             | `select`   | 手动选择冷门地区或特定单节点（如英国 Wi-Fi Calling 等特定需求）。                                                                      |
-| `AI`                                                      | `select`   | ChatGPT、Gemini 等全球 AI 服务与关联验证域名，首选 `🇺🇸 US+`（候选：`🇺🇸 US+`、`🇨🇭 CH+`、`🇺🇸 US`、`🇯🇵 JP`、`🇼🇸 TW`、`🇸🇬 SG`、`🇰🇷 KR`）。 |
-| `AppleAI`                                                 | `select`   | Apple Intelligence、PCC、Siri 与搜索，首选 `🚀 手选主流`（候选：`🚀 手选主流`、`🇺🇸 US+`、`🇨🇭 CH+`、`🇺🇸 US`、`🇯🇵 JP`、`🇼🇸 TW`、`🇸🇬 SG`、`🇰🇷 KR`）。 |
+| `AI`                                                      | `select`   | ChatGPT、Gemini 等全球 AI 服务与关联验证域名，首选 `🇺🇸 US+`（候选：`🇺🇸 US+`、`🇨🇭 CH+`、`🇺🇸 US`、`🇯🇵 JP`、`🇼🇸 TW`）。 |
+| `AppleAI`                                                 | `select`   | Apple Intelligence、PCC、Siri 与搜索，首选 `🚀 手选主流`（候选：`🚀 手选主流`、`🇺🇸 US+`、`🇨🇭 CH+`、`🇺🇸 US`、`🇯🇵 JP`、`🇼🇸 TW`）。 |
 | `PrivateRelay`                                            | `select`   | iCloud Private Relay 相关连接。                                                                                                        |
-| `GMedia`                                                  | `select`   | **大流量流媒体与 CDN 数据面组**。承接视频流、音频流、社媒大图与软件安装包下载，剥离自建节点防大流量被封，首选 `🏴‍☠️ CF`（候选：`🏴‍☠️ CF`、`🇺🇸 US`、`🇯🇵 JP`、`🇭🇰 HK`、`🇼🇸 TW`、`🇸🇬 SG`、`🇰🇷 KR`）。 |
+| `GMedia`                                                  | `select`   | **大流量流媒体与 CDN 数据面组**。承接视频流、音频流、社媒大图与软件安装包下载，剥离自建节点防大流量被封，首选 `🏴‍☠️ CF`（候选：`🏴‍☠️ CF`、`🇺🇸 US`、`🇯🇵 JP`、`🇭🇰 HK`、`🇼🇸 TW`）。 |
 | `Banking`                                                 | `select`   | 首选 `🇨🇭 CH+`；组内直接筛选 KKK 机场的欧洲节点（瑞士、德国、英国、法国、荷兰、爱尔兰等）。                                             |
 | `PayPal`                                                  | `select`   | 首选 `🇺🇸 US+`；组内聚合美、德、英、日、港、菲等地区筛选节点。                                                                          |
 | `AppleProxy`                                              | `select`   | Apple 美区专属服务（News / TV+ 控制面 / 美区商店搜索）策略组。                                                                         |
@@ -99,7 +99,7 @@
 | `OneDrive`                                                | `select`   | OneDrive 云盘同步专属策略组。                                                                                                          |
 | `Game`                                                    | `select`   | 任天堂 Switch 与 Xbox 联机大厅/外服商店策略组（游戏本体下载 CDN 已前置直连）。                                                         |
 | `🇺🇸 US+` / `🇨🇭 CH+`                                       | `url-test` | 美国（4 个自建节点）/ 瑞士（2 个自建节点）自动测速组（按延迟自动优选，`lazy: true`，600 秒检测间隔）。                                 |
-| `🇺🇸 US` / `🇭🇰 HK` / `🇯🇵 JP` / `🇼🇸 TW` / `🇸🇬 SG` / `🇰🇷 KR` | `url-test` | 机场订阅对应国家/地区正则筛选自动测速组（自动剔除免费/试用/失联/高倍率节点）。                                                         |
+| `🇺🇸 US` / `🇭🇰 HK` / `🇯🇵 JP` / `🇼🇸 TW` | `url-test` | 机场订阅对应国家/地区正则筛选自动测速组（自动剔除免费/试用/失联/高倍率节点）。                                                         |
 | `🏴‍☠️ CF`                                                   | `url-test` | 优选备份节点自动测速组。                                                                                                               |
 
 ---
