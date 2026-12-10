@@ -489,7 +489,7 @@ proxy-groups:
       type: fallback,
       url: "https://cp.cloudflare.com/generate_204",
       interval: 300,
-      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🏴‍☠️ CF, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG],
+      proxies: [🏴‍☠️ CF, 🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW, 🇸🇬 SG],
     }
 
   - {
