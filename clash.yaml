@@ -9,8 +9,9 @@ proxies:
       port: 443,
       type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
-      alterId: 0,
-      cipher: auto,
+      network: tcp,
+      tls: true,
+      udp: true,
     }
   - {
       name: 🇺🇸 美国-2,
@@ -18,8 +19,9 @@ proxies:
       port: 443,
       type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
-      alterId: 0,
-      cipher: auto,
+      network: tcp,
+      tls: true,
+      udp: true,
     }
   - {
       name: 🇺🇸 美国-3,
@@ -27,8 +29,9 @@ proxies:
       port: 443,
       type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
-      alterId: 0,
-      cipher: auto,
+      network: tcp,
+      tls: true,
+      udp: true,
     }
   - {
       name: 🇺🇸 美国-4,
@@ -36,8 +39,9 @@ proxies:
       port: 443,
       type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
-      alterId: 0,
-      cipher: auto,
+      network: tcp,
+      tls: true,
+      udp: true,
     }
   - {
       name: 🇨🇭 瑞士-1,
@@ -45,8 +49,9 @@ proxies:
       port: 443,
       type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
-      alterId: 0,
-      cipher: auto,
+      network: tcp,
+      tls: true,
+      udp: true,
     }
   - {
       name: 🇨🇭 瑞士-2,
@@ -54,8 +59,9 @@ proxies:
       port: 443,
       type: vless,
       uuid: 00000000-0000-0000-0000-000000000000,
-      alterId: 0,
-      cipher: auto,
+      network: tcp,
+      tls: true,
+      udp: true,
     }
 # ===== 全局配置 =====
 port: 7890

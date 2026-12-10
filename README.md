@@ -136,20 +136,20 @@
        url: "https://your-backup-sub-1"
        path: ./proxy_provider/CF.live.yaml
        interval: 86400
-       proxy: 🚀 手选主流
+       proxy: 🛡️ DoH容灾
      CF.art:
        type: http
        url: "https://your-backup-sub-2"
        path: ./proxy_provider/CF.art.yaml
        interval: 86400
-       proxy: 🚀 手选主流
+       proxy: 🛡️ DoH容灾
 
    proxies:
      - {
          name: 🇺🇸 美国-1,
          server: your.us1.domain,
          port: 443,
-         type: vmess,
+         type: vless,
          uuid: your-uuid,
          alterId: 0,
          cipher: auto,
@@ -163,7 +163,7 @@
          name: 🇺🇸 美国-2,
          server: your.us2.domain,
          port: 443,
-         type: vmess,
+         type: vless,
          uuid: your-uuid,
          alterId: 0,
          cipher: auto,
@@ -177,7 +177,7 @@
          name: 🇺🇸 美国-3,
          server: your.us3.domain,
          port: 443,
-         type: vmess,
+         type: vless,
          uuid: your-uuid,
          alterId: 0,
          cipher: auto,
@@ -191,7 +191,7 @@
          name: 🇺🇸 美国-4,
          server: your.us4.domain,
          port: 443,
-         type: vmess,
+         type: vless,
          uuid: your-uuid,
          alterId: 0,
          cipher: auto,
@@ -205,7 +205,7 @@
          name: 🇨🇭 瑞士-1,
          server: your.ch1.domain,
          port: 443,
-         type: vmess,
+         type: vless,
          uuid: your-uuid,
          alterId: 0,
          cipher: auto,
@@ -219,7 +219,7 @@
          name: 🇨🇭 瑞士-2,
          server: your.ch2.domain,
          port: 443,
-         type: vmess,
+         type: vless,
          uuid: your-uuid,
          alterId: 0,
          cipher: auto,
