@@ -13,7 +13,7 @@
 | 文件名                                         | 类型        | 对应策略组 | 说明                                                                                                                                                                                                                                                                                                                                                              |
 | :--------------------------------------------- | :---------- | :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`clash.yaml`](./clash.yaml)                   | 主配置      | 全局       | Mihomo (Clash Meta) 完整主配置文件。顶部含脱敏占位节点（用于通过客户端订阅校验），支持通过本地 `Merge` 或 OpenClash 覆写注入真实节点；内置 Fake-IP、精细化 `nameserver-policy` DoH 分流、UDP 443 按业务规则分流；纯域名与纯 IP 规则集全量采用 `.mrs` 二进制极速基数树（16 域名集 + 3 IP 集），减少文本规则解析开销。                                              |
-| [`stash.yaml`](./stash.yaml)                   | 主配置      | 全局       | Stash (iOS / macOS) 远程订阅专用主配置文件（与 `clash.yaml` 规则 1:1 对齐）。针对 Stash 引擎专门适配了独立 `nameserver-policy` DoH 映射、`default-nameserver` 引导解析及自动检测组 `lazy: true`、600 秒检测间隔；远程规则集针对 Stash 定制为 `format: yaml` 基数树格式，条目加载情况以客户端检查结果为准，支持通过本地 `.stoverride`（`#!replace`）注入真实节点。 |
+| [`stash.yaml`](./stash.yaml)                   | 主配置      | 全局       | Stash (iOS / macOS) 远程订阅专用主配置文件（与 `clash.yaml` 规则 1:1 对齐）。针对 Stash 引擎专门适配了独立 `nameserver-policy` DoH 映射、`default-nameserver` 引导解析、自建节点 300 秒后台测速及 DoH 180 秒故障转移；远程规则集针对 Stash 定制为 `format: yaml` 基数树格式，条目加载情况以客户端检查结果为准，支持通过本地 `.stoverride`（`#!replace`）注入真实节点。 |
 | [`AI.yaml`](./AI.yaml)                         | `classical` | `AI`       | 全球人工智能与核心验证分流规则集（与 `QX_AI.list` 1:1 完全同步）。涵盖 Apple Intelligence、iCloud 专用代理、主流大模型、AI 编程 Agent 及人机验证/OAuth/特性开关域名。                                                                                                                                                                                             |
 | [`Finance.yaml`](./Finance.yaml)               | `classical` | `Banking`  | 国际数字银行、欧洲电子钱包、外汇券商、加密货币交易所及银行级 KYC/反欺诈组件规则集（与 `Finance.list` 保持 1:1 同步）。                                                                                                                                                                                                                                            |
 | [`Private_DIRECT.yaml`](./Private_DIRECT.yaml) | `classical` | `DIRECT`   | 个人定制高优先级直连白名单。包含香港金融机构（BOCHK/HSBC HK/ZA Bank/AlipayHK 等）、常用云服务，以及微软联网探测（`msftconnecttest.com` / `msftncsi.com`）与 Windows/Office/Xbox/Switch 满速下载更新 CDN。                                                                                                                                                                     |
@@ -37,7 +37,7 @@
 针对 YouTube、Netflix、Telegram、GitHub、Google、X (Twitter)、Instagram、Facebook、Reddit、Discord、TikTok、Amazon、Adobe 等全球高频服务，采用**控制面与数据面剥离**设计：
 
 - **控制面（主站 / 登录鉴权 / API / 地区解锁与趋势定位）** ➔ 走 `🚀 手选主流` 或专属策略组（如 `Google`），可手动固定节点以减少出口变化；下层自动测速组仍可能换节点。
-- **数据面（视频流 / 音频流 / 大图 CDN / 软件安装包与更新包）** ➔ 前置剥离至 `GMedia` 大流量媒体组（如 `googlevideo.com`、`nflxvideo.net`、`twimg.com`、`cdninstagram.com`、`fbcdn.net`、`githubusercontent.com`、`dl.google.com` 等），可使用大带宽/低倍率高速节点，避免挤占高价值或自建节点带宽。
+- **数据面（视频流 / 音频流 / 大图 CDN / 软件安装包与更新包）** ➔ 前置剥离至 `GMedia` 大流量媒体组（如 `googlevideo.com`、`nflxvideo.net`、`twimg.com`、`cdninstagram.com`、`fbcdn.net`、`githubusercontent.com`（Raw 域名除外）、`dl.google.com` 等），可使用大带宽/低倍率高速节点，避免挤占高价值或自建节点带宽。
 
 ### 2. 苹果生态分流
 
@@ -73,7 +73,12 @@
   - **国内高速 DoH（直连白名单、Apple / 微软 / Xbox 主机与流媒体直连 CDN）**：`rule-set:AgPrivate`、Apple 国内高速服务与 CDN、微软及 Xbox 全系服务（`geosite:microsoft`、`geosite:xbox`、`+.xboxlive.com`、`+.live.com`、`+.microsoftonline.com`、`+.msauth.net`、`+.msftauth.net` 等）、联网探测（`+.msftconnecttest.com`、`+.msftncsi.com`）、主机游戏满速下载 CDN 以及 Spotify 直连音频流 CDN（`+.spotifycdn.com`、`+.scdn.co` 等）统一使用阿里 / 腾讯 DoH 解析。
   - **Xbox 主机与 Microsoft 直连/代理双模兼容**：将微软账户登录、Xbox 服务与下载 CDN 纳入 `fake-ip-filter` 与国内 DoH，并在 `sniffer.skip-domain` 中跳过 `msftconnecttest.com` / `msftncsi.com` 明文探测（保留 `xboxlive.com` 嗅探）。既消除 OpenClash 开启 `respect-rules: true` 时因跨代理 DoH 握手延迟导致的 Xbox「DNS 无法解析服务器名称」报错，又保障 `Microsoft` 策略组选 `DIRECT` 时直连国内/亚太低延迟节点秒登录 Microsoft 账户，`Game` 策略组选 `🇯🇵 JP` 时正常分流至日服商店与联机。
   - Clash 使用 `respect-rules`；Stash 保留 `follow-rule`、独立展开映射及引导 DNS。[Stash 官方 DNS 文档](https://stash.wiki/en/features/dns-server)
-- **QX 默认解析**：使用阿里、腾讯 DoH；启用 `no-system` / `no-ipv6`。移除配置 DoH 后不会充当默认备用的普通 DNS 条目。Apple、微软和游戏 CDN 的定向 DNS 改为阿里 DoH，补齐根域名和子域名映射。
+  - 节点 DNS（`proxy-server-nameserver`）使用 `223.5.5.5`、`119.29.29.29`，`yinlei.live`、`yinlei.art` 和 `captive.apple.com` 也定向至这两个国内 IP DNS。自建域名及国内 DNS 服务在主规则中明确直连，位于 `AgPrivate` 等远程规则集之前。
+  - 海外 DoH 与 `raw.githubusercontent.com` 走前置的 `🛡️ DoH容灾`，依次选择 US+、CH+、CF 和 KKK 各地区组。24 个远程规则集统一声明通过该组下载，并用 GitHub Raw 分流规则覆盖遵循主规则的下载行为。其他 GitHub CDN 域名继续走 GMedia。Stash 是否实际读取规则提供者的 `proxy` 字段以客户端验证为准。
+  - 自建节点使用 `http://captive.apple.com/hotspot-detect.html` 检测实际代理连通性，每 300 秒主动检测（`lazy: false`），测试超时为 10 秒。Stash 需在实际 `.stoverride` 的六个自建节点上设置 `benchmark-url` 和 `benchmark-timeout`。DoH容灾保持 Cloudflare 测速地址，每 180 秒检测。
+- **QX 默认解析**：使用阿里、腾讯 DoH，启用 `no-system` / `no-ipv6`。自建域名 `yinlei.live`、`yinlei.art`（根域名和子域名）、Apple 心跳域名以及国内 DoH 服务域名定向使用 `223.5.5.5`、`119.29.29.29` 两个 IP DNS。Apple、微软和游戏 CDN 的其他定向 DNS 使用阿里 DoH。QX 默认加密 DNS 会忽略未绑定域名的普通 DNS，但允许指定域名使用普通 DNS。
+- **QX 自建节点心跳与容灾**：六个本地 VLESS 节点分别通过 `server_check_url` 指定 Apple 心跳地址；US+、CH+ 使用 `check-interval=300`、`alive-checking=true`、`tolerance=150`，空闲时也会测速。全局 `server_check_timeout=5000` 为 QX 支持的上限，其他节点继续使用原有 Cloudflare 测速地址。`available` 型 DoH容灾优先 US+、CH+、CF 和 KKK 各地区组，依据请求触发检测。[QX 官方配置示例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)
+- **QX 引导规则**：`filter_local` 和 `Private.list` 均包含自建域名、国内 DNS 直连及海外 DNS、GitHub Raw 容灾规则。`Private.list` 的 Raw 规则优先于普通 GitHub CDN 分流。内置 DoH 和资源下载是否遵循普通分流规则需在实际 iOS 网络验证。
 - **QX 海外定向解析**：从 QX_AI、Finance、Private 中属于 AI / Banking 的明确域名及手选主流下的五个 Intercom 域名生成 Cloudflare DoH 映射，包括 Private Relay、Apple Intelligence 和 `.ai`。根域名与子域名分别声明，同一上游的重复父子域名会合并。
 - **边界**：QX 的关键词规则、远程通用规则及 geosite 不会被自动转换为 DNS 通配规则；未显式覆盖的域名仍用默认 DoH。代理连接通常由节点端解析目标域名，不能把本地 DNS 查询结果当作最终代理目标 IP。QX 内置 DNS 请求不保证服从普通代理规则，因此不承诺海外 DoH 自动通过节点访问；需要在实际 Wi-Fi/蜂窝网络验证可达性。[QX 官方示例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)
 - **维护**：运行 `python3 proxy-conf/scripts/sync_qx_dns.py` 更新私人 QX 配置中的标记区块；不要手工修改生成区块。脚本不输出订阅、节点凭证或证书。
@@ -98,7 +103,8 @@
 | `Microsoft`                                               | `select`   | 微软国际服务与账户策略组（联网探测、系统更新与 Office CDN 已前置直连）。                                                               |
 | `OneDrive`                                                | `select`   | OneDrive 云盘同步专属策略组。                                                                                                          |
 | `Game`                                                    | `select`   | 任天堂 Switch 与 Xbox 联机大厅/外服商店策略组（游戏本体下载 CDN 已前置直连）。                                                         |
-| `🇺🇸 US+` / `🇨🇭 CH+`                                       | `url-test` | 美国（4 个自建节点）/ 瑞士（2 个自建节点）自动测速组（按延迟自动优选，`lazy: true`，600 秒检测间隔）。                                 |
+| `🛡️ DoH容灾` | `fallback` | 海外 DoH 和 GitHub Raw 下载的故障转移组，优先 US+、CH+，其次 CF 和 KKK 各地区组，180 秒检测间隔。 |
+| `🇺🇸 US+` / `🇨🇭 CH+`                                       | `url-test` | 美国（4 个自建节点）/ 瑞士（2 个自建节点）自动测速组（按延迟自动优选，Apple 心跳地址，`lazy: false`，300 秒检测间隔，10 秒超时）。                                 |
 | `🇺🇸 US` / `🇭🇰 HK` / `🇯🇵 JP` / `🇼🇸 TW` | `url-test` | 机场订阅对应国家/地区正则筛选自动测速组（自动剔除免费/试用/失联/高倍率节点）。                                                         |
 | `🏴‍☠️ CF`                                                   | `url-test` | 优选备份节点自动测速组。                                                                                                               |
 
@@ -259,7 +265,7 @@
      - 在 iOS 系统 `设置 -> 隐私与安全性 -> 定位服务 -> Stash` 中将定位权限设为 `始终`（用于识别 Wi-Fi SSID）。
 
 2. **配置本地 `.stoverride` 覆写（注入真实节点）**：
-   - 在 Stash 的 `覆写 (Override)` 中新建本地覆写（或放入 `iCloud Drive/Stash/Overrides/local_nodes.stoverride`）并启用，通过 `#!replace` 完整替换 `stash.yaml` 顶部的 `127.0.0.1` 脱敏占位节点：
+   - 在 Stash 的 `覆写 (Override)` 中新建本地覆写（或放入 `iCloud Drive/Stash/Overrides/local_nodes.stoverride`）并启用，通过 `#!replace` 完整替换 `stash.yaml` 顶部的 `127.0.0.1` 脱敏占位节点。实际覆写中的每个自建节点都须保留示例中的 `benchmark-url` 与 `benchmark-timeout`：
 
      ```yaml
      name: 私人节点注入 (Local Nodes)
@@ -313,6 +319,8 @@
            udp: true,
            tls: true,
            network: ws,
+           benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+           benchmark-timeout: 10,
            ws-opts: { path: /us, headers: { Host: your.us1.domain } },
          }
        - {
@@ -326,6 +334,8 @@
            udp: true,
            tls: true,
            network: ws,
+           benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+           benchmark-timeout: 10,
            ws-opts: { path: /us, headers: { Host: your.us2.domain } },
          }
        - {
@@ -339,6 +349,8 @@
            udp: true,
            tls: true,
            network: ws,
+           benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+           benchmark-timeout: 10,
            ws-opts: { path: /us, headers: { Host: your.us3.domain } },
          }
        - {
@@ -352,6 +364,8 @@
            udp: true,
            tls: true,
            network: ws,
+           benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+           benchmark-timeout: 10,
            ws-opts: { path: /us, headers: { Host: your.us4.domain } },
          }
        - {
@@ -365,6 +379,8 @@
            udp: true,
            tls: true,
            network: ws,
+           benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+           benchmark-timeout: 10,
            ws-opts: { path: /ch, headers: { Host: your.ch1.domain } },
          }
        - {
@@ -378,18 +394,20 @@
            udp: true,
            tls: true,
            network: ws,
+           benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+           benchmark-timeout: 10,
            ws-opts: { path: /ch, headers: { Host: your.ch2.domain } },
          }
      ```
 
    - **验证生效**：
-     - 在 Stash 首页启动连接，进入「规则提供者 (Rule Providers)」页面点击刷新，确认全部 24 个规则集均正常显示非零条目数量。
+     - 在 Stash 首页启动连接，进入「规则提供者 (Rule Providers)」页面点击刷新，确认全部 24 个规则集均正常显示非零条目数量。更新实际节点覆写后，模拟 CF.art 与 KKK 同时不可用并重启连接，检查 US+、CH+ 测速、实际海外访问和规则集刷新结果。
 
 ---
 
 ### 四、Quantumult X 使用方法
 
-私人完整配置为工作区根目录的 `QX_Pro.conf`，不发布到本仓库。Intercom 规则直接引用现有的 `🚀 手选主流`，无需新增策略组。
+私人完整配置为工作区根目录的 `QX_Pro.conf`，不发布到本仓库。Intercom 规则直接引用现有的 `🚀 手选主流`。自建节点与 DNS 引导规则已内联至私人配置，并在远程 `Private.list` 中同步；更新 QX 后可模拟 CF.art 和 KKK 同时不可用，检查 US+、CH+ 心跳、海外代理及远程资源刷新。
 
 Clash / Stash 更新后请检查保存的策略选择，尤其是 `AppleAI`、`PrivateRelay` 和 `Apple`。首项只定义初始选择，客户端可能恢复先前保存的手动选择。
 
@@ -419,7 +437,7 @@ https://raw.githubusercontent.com/Ag-Rock/proxy-conf/main/AllInOne.conf, tag=All
 
 - `Clash_Pro.yaml` 与 `QX_Pro.conf` 是工作区根目录的私人配置，只保存在本地，不纳入公开仓库。
 - `Clash_Pro.yaml` 保留真实节点与订阅；作为本地完整配置备份，更新状态与公开 `clash.yaml` 分开维护。远程规则集内容仍由对应文件维护，并非离线内嵌快照。
-- `stash.yaml` 的主规则和业务策略与 Clash 同步，但保留 flow-style YAML、独立 DNS 映射、`follow-rule`、引导 DNS、600 秒 lazy 检测，以及 YAML 格式规则提供者；不直接用 Mihomo 配置覆盖它。
+- `stash.yaml` 的主规则和业务策略与 Clash 同步，但保留 flow-style YAML、独立 DNS 映射、`follow-rule`、引导 DNS、自建节点的独立后台心跳检测，以及 YAML 格式规则提供者；不直接用 Mihomo 配置覆盖它。
 - 修改共享业务规则时核对 `AI.yaml` / `QX_AI.list`、`Finance.yaml` / `Finance.list` 和 `Private.list` 的策略与优先级。Intercom 已由 QX 的 `Private.list` 路由到手选主流，两份 YAML 主配置有相同的前置规则，可覆盖尚未刷新的 AgAI 缓存。
 - Mihomo 的纯域名/IP 提供者保留 MRS；Stash 保留 domain/ipcidr + YAML；复合自定义规则保留 classical + YAML。
 - Spotify 的显式 CDN 规则走 `DIRECT`，其余 Spotify 规则集走手选主流。QX 与 Clash / Stash 保留各自的 GMedia 默认策略。
@@ -452,6 +470,6 @@ ruby scripts/validate_configs.rb
 git diff --check
 ```
 
-本次实测每端有 214 条主规则、23 个策略组、24 个规则提供者。脚本检查主规则同序、组引用、循环、DNS 定向映射和本地域名分流（共 39 项分流断言）。默认使用最小广告样例，传入下载的 `AdvertisingLite.list` 可改用实际条目。Mihomo v1.19.32 已在临时目录通过 `-t`，并以本地模拟上游验证 DNS 策略选择。Stash 原生导入、OpenClash 生效配置、iPhone 系统功能和真实节点 UDP 转发仍需实机验证。
+目前每端有 222 条主规则、22 个策略组、24 个规则提供者。脚本检查主规则同序、组引用、循环、节点 DNS、自建节点心跳、DoH 容灾顺序、规则集下载代理、DNS 定向映射和域名分流（共 48 项分流断言），并模拟远程规则集不可用时的 8 项引导分流。默认使用最小广告样例，传入下载的 `AdvertisingLite.list` 可改用实际条目。公开 Clash 和本地私有 Clash 配置已通过 Mihomo v1.19.33 的 `-t` 检查。还需验证 Stash 原生导入、OpenClash 生效配置，以及 CF.art 和 KKK 同时不可用时的冷启动、测速、海外访问和规则集刷新。
 
 控制器配置保留公开占位值。部署时需核对实际监听范围、路由器防火墙、仪表盘依赖及本地私有密钥覆写，控制接口安全整改待完成。

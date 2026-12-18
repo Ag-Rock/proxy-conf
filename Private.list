@@ -7,6 +7,15 @@
 #   4. 金融账户 -> 欧洲数字银行(N26/iFast/Skrill等)走 Banking，香港金融保持 DIRECT
 # =================================================================
 
+# 自建节点与国内 DNS 引导直连。
+HOST-SUFFIX,yinlei.live,DIRECT
+HOST-SUFFIX,yinlei.art,DIRECT
+HOST,dns.alidns.com,DIRECT
+HOST,doh.pub,DIRECT
+IP-CIDR,223.5.5.5/32,DIRECT,no-resolve
+IP-CIDR,223.6.6.6/32,DIRECT,no-resolve
+IP-CIDR,119.29.29.29/32,DIRECT,no-resolve
+
 # Intercom 共享客服：集中分流，不归属 AI 或银行专属风控。
 HOST-SUFFIX,intercom.com,🚀 手选主流
 HOST-SUFFIX,intercom.io,🚀 手选主流
@@ -32,6 +41,9 @@ IP-CIDR,1.0.0.1/32,🛡️ DoH容灾,no-resolve
 IP-CIDR,185.222.222.222/32,🛡️ DoH容灾,no-resolve
 IP-CIDR,208.67.222.222/32,🛡️ DoH容灾,no-resolve
 IP-CIDR,208.67.220.220/32,🛡️ DoH容灾,no-resolve
+
+# GitHub Raw 配置与规则下载走容灾组；其余 GitHub CDN 保留媒体分流。
+HOST,raw.githubusercontent.com,🛡️ DoH容灾
 
 # 美国 T-Mobile / Ultra Mobile Wi-Fi Calling
 HOST-SUFFIX,epdg.epc.mnc260.mcc310.pub.3gppnetwork.org,🚀 手选主流
@@ -150,7 +162,7 @@ HOST-SUFFIX,ls.apple.com,Apple
 HOST-SUFFIX,gs-loc.apple.com,Apple
 
 # ---------------- 4. 全球主流服务分流 (数据面 GMedia + 控制面 🚀 手选主流) ----------------
-# GitHub (大文件/Raw/Release 下载走 GMedia，主站与操作走 🚀 手选主流)
+# GitHub（Raw 已由前置容灾规则处理，其余 CDN/Release 下载走 GMedia，主站走 🚀 手选主流）
 HOST-SUFFIX,githubusercontent.com,GMedia
 HOST-SUFFIX,github.com,🚀 手选主流
 HOST-SUFFIX,github.io,🚀 手选主流
@@ -264,9 +276,6 @@ HOST-SUFFIX,tapngo.com.hk,🇭🇰 HK
 HOST-SUFFIX,mifinity.com,🇭🇰 HK
 
 # ---------------- 6. 香港金融机构与常用直连白名单 (保持当前 DIRECT，与 Private_DIRECT.yaml 同步) ----------------
-# 自建节点与订阅域名强制直连 (防代理套代理与测速环路)
-HOST-SUFFIX,yinlei.live,DIRECT
-HOST-SUFFIX,yinlei.art,DIRECT
 # 注: 欧洲数字银行与国际金融已统一收敛至 Finance.list，避免跨文件重复维护
 HOST-SUFFIX,alipayhk.com,DIRECT
 HOST-SUFFIX,alipay.hk,DIRECT

@@ -12,6 +12,8 @@ proxies:
       network: tcp,
       tls: true,
       udp: true,
+      benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+      benchmark-timeout: 10,
     }
   - {
       name: 🇺🇸 美国-2,
@@ -22,6 +24,8 @@ proxies:
       network: tcp,
       tls: true,
       udp: true,
+      benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+      benchmark-timeout: 10,
     }
   - {
       name: 🇺🇸 美国-3,
@@ -32,6 +36,8 @@ proxies:
       network: tcp,
       tls: true,
       udp: true,
+      benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+      benchmark-timeout: 10,
     }
   - {
       name: 🇺🇸 美国-4,
@@ -42,6 +48,8 @@ proxies:
       network: tcp,
       tls: true,
       udp: true,
+      benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+      benchmark-timeout: 10,
     }
   - {
       name: 🇨🇭 瑞士-1,
@@ -52,6 +60,8 @@ proxies:
       network: tcp,
       tls: true,
       udp: true,
+      benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+      benchmark-timeout: 10,
     }
   - {
       name: 🇨🇭 瑞士-2,
@@ -62,6 +72,8 @@ proxies:
       network: tcp,
       tls: true,
       udp: true,
+      benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+      benchmark-timeout: 10,
     }
 # ===== 全局配置 =====
 port: 7890
@@ -173,15 +185,21 @@ dns:
   nameserver:
     - https://cloudflare-dns.com/dns-query
     - https://dns.google/dns-query
+  # 节点连接使用可直连的国内 IP DNS，独立于海外 DoH 与代理状态。
   proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
     - 223.5.5.5
     - 119.29.29.29
   direct-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
   nameserver-policy:
+    # 自建域名与心跳目标使用国内 IP DNS，避免依赖海外 DoH。
+    "+.yinlei.live":
+      ["223.5.5.5", "119.29.29.29"]
+    "+.yinlei.art":
+      ["223.5.5.5", "119.29.29.29"]
+    "captive.apple.com":
+      ["223.5.5.5", "119.29.29.29"]
     # 1. 最高优先级：AI 规则集、iCloud Private Relay & Apple 定位金丝雀域名 -> 海外纯净 DoH
     "rule-set:AgAI":
       ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"]
@@ -229,12 +247,8 @@ dns:
       ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"]
     "location.microsoft.com":
       ["https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"]
-    # 2. 个人直连白名单、自建节点域名、Apple 系统更新、App Store、Apple Music、iCloud 全家桶 CDN -> 国内 DoH 保障满速直连
+    # 2. 个人直连白名单、Apple 系统更新、App Store、Apple Music、iCloud 全家桶 CDN -> 国内 DoH 保障满速直连
     "rule-set:AgPrivate":
-      ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
-    "+.yinlei.live":
-      ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
-    "+.yinlei.art":
       ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
     "+.appldnld.apple.com":
       ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
@@ -493,15 +507,15 @@ proxy-groups:
       name: 🛡️ DoH容灾,
       type: fallback,
       url: "https://cp.cloudflare.com/generate_204",
-      interval: 300,
-      proxies: [🏴‍☠️ CF, 🇺🇸 US+, 🇨🇭 CH+, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW],
+      interval: 180,
+      proxies: [🇺🇸 US+, 🇨🇭 CH+, 🏴‍☠️ CF, 🇺🇸 US, 🇭🇰 HK, 🇯🇵 JP, 🇼🇸 TW],
     }
 
   - {
       name: 🇺🇸 US+,
       type: url-test,
-      url: "https://cp.cloudflare.com/generate_204",
-      lazy: true,
+      url: "http://captive.apple.com/hotspot-detect.html",
+      lazy: false,
       tolerance: 150,
       interval: 300,
       proxies: [🇺🇸 美国-1, 🇺🇸 美国-2, 🇺🇸 美国-3, 🇺🇸 美国-4],
@@ -509,8 +523,8 @@ proxy-groups:
   - {
       name: 🇨🇭 CH+,
       type: url-test,
-      url: "https://cp.cloudflare.com/generate_204",
-      lazy: true,
+      url: "http://captive.apple.com/hotspot-detect.html",
+      lazy: false,
       tolerance: 150,
       interval: 300,
       proxies: [🇨🇭 瑞士-1, 🇨🇭 瑞士-2],
@@ -570,6 +584,34 @@ proxy-groups:
 rules:
   # 1. 优先处理本地和私有网络及个人直连白名单
   - GEOSITE,private,DIRECT
+  # 节点域名与国内 DNS 直连，先于远程规则集和业务分流。
+  - DOMAIN-SUFFIX,yinlei.live,DIRECT
+  - DOMAIN-SUFFIX,yinlei.art,DIRECT
+  - DOMAIN,dns.alidns.com,DIRECT
+  - DOMAIN,doh.pub,DIRECT
+  - IP-CIDR,223.5.5.5/32,DIRECT,no-resolve
+  - IP-CIDR,223.6.6.6/32,DIRECT,no-resolve
+  - IP-CIDR,119.29.29.29/32,DIRECT,no-resolve
+
+  # 海外加密 DNS 与规则集下载优先使用 DoH容灾，自建节点优先。
+  - DOMAIN-SUFFIX,dns.google,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,1dot1dot1dot1.cloudflare-dns.com,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,dot.sb,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,dns.umbrella.com,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,dns.quad9.net,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,cloudflare-dns.com,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,doh.dns.sb,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,doh.opendns.com,🛡️ DoH容灾
+  - DOMAIN-SUFFIX,hk-hkg.doh.sb,🇭🇰 HK
+  - IP-CIDR,8.8.8.8/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,8.8.4.4/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,1.1.1.1/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,1.0.0.1/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,185.222.222.222/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,208.67.222.222/32,🛡️ DoH容灾,no-resolve
+  - IP-CIDR,208.67.220.220/32,🛡️ DoH容灾,no-resolve
+  - DOMAIN,raw.githubusercontent.com,🛡️ DoH容灾
+
   - RULE-SET,AgPrivate,DIRECT
   # 2. iCloud Private Relay，仅匹配当前引擎捕获且识别到域名的连接
   - DOMAIN-SUFFIX,mask.icloud.com,PrivateRelay
@@ -705,7 +747,7 @@ rules:
   - RULE-SET,AdvertisingLite,REJECT
 
   # 7. 极速匹配常用全球服务 (数据面 GMedia + 控制面 🚀 手选主流)
-  # GitHub (大文件/Raw走 GMedia，主站走 🚀 手选主流)
+  # GitHub（Raw 已由前置容灾规则处理，其余 githubusercontent.com 走 GMedia）
   - DOMAIN-SUFFIX,githubusercontent.com,GMedia
   - GEOSITE,github,🚀 手选主流
 
@@ -727,25 +769,7 @@ rules:
   - DOMAIN-SUFFIX,telegram.org,🚀 手选主流
   - GEOSITE,telegram,GMedia
 
-  # 8. 海外加密 DNS 服务器 (走 🛡️ DoH容灾 组：默认优先 US+ 锁美国归属地，故障时自动切换防 DNS 雪崩)
-  - DOMAIN-SUFFIX,dns.google,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,1dot1dot1dot1.cloudflare-dns.com,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,dot.sb,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,dns.umbrella.com,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,dns.quad9.net,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,cloudflare-dns.com,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,doh.dns.sb,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,doh.opendns.com,🛡️ DoH容灾
-  - DOMAIN-SUFFIX,hk-hkg.doh.sb,🇭🇰 HK
-  - IP-CIDR,8.8.8.8/32,🛡️ DoH容灾,no-resolve
-  - IP-CIDR,8.8.4.4/32,🛡️ DoH容灾,no-resolve
-  - IP-CIDR,1.1.1.1/32,🛡️ DoH容灾,no-resolve
-  - IP-CIDR,1.0.0.1/32,🛡️ DoH容灾,no-resolve
-  - IP-CIDR,185.222.222.222/32,🛡️ DoH容灾,no-resolve
-  - IP-CIDR,208.67.222.222/32,🛡️ DoH容灾,no-resolve
-  - IP-CIDR,208.67.220.220/32,🛡️ DoH容灾,no-resolve
-
-  # 9. Wi-Fi Calling 自定义规则
+  # 8. Wi-Fi Calling 自定义规则
   - DOMAIN-SUFFIX,epdg.epc.mnc260.mcc310.pub.3gppnetwork.org,🚀 手选主流
   - IP-CIDR,208.54.159.227/32,🚀 手选主流,no-resolve
   - IP-CIDR,208.54.2.163/32,🚀 手选主流,no-resolve
@@ -753,7 +777,7 @@ rules:
   - IP-CIDR,87.194.88.0/23,🎯 手选节点
   - DOMAIN-SUFFIX,epdg.epc.mnc010.mcc234.pub.3gppnetwork.org,🎯 手选节点
 
-  # 10. 个人常用站点定制
+  # 9. 个人常用站点定制
   - DOMAIN-SUFFIX,onedrive.live.com,OneDrive
   - DOMAIN-SUFFIX,1drv.com,OneDrive
   - DOMAIN-SUFFIX,1drv.ms,OneDrive
@@ -765,7 +789,7 @@ rules:
   - DOMAIN-SUFFIX,axure.cachefly.net,GMedia
   - DOMAIN-SUFFIX,yahoo.com,🚀 手选主流
 
-  # 11. 地区特定服务 (日本 / 香港)
+  # 10. 地区特定服务 (日本 / 香港)
   - DOMAIN-SUFFIX,dmm.co.jp,🇯🇵 JP
   - DOMAIN-SUFFIX,line-scdn.net,🇭🇰 HK
   - DOMAIN-SUFFIX,linecorp.com,🇭🇰 HK
@@ -773,10 +797,10 @@ rules:
   - DOMAIN-SUFFIX,tapngo.com.hk,🇭🇰 HK
   - DOMAIN-SUFFIX,mifinity.com,🇭🇰 HK
 
-  # 12. 加密货币扩展规则库 (Banking 策略组)
+  # 11. 加密货币扩展规则库 (Banking 策略组)
   - RULE-SET,Crypto_domain,Banking
 
-  # 13. 社交媒体、流媒体与电商精细分流 (数据面 GMedia + 控制面 🚀 手选主流)
+  # 12. 社交媒体、流媒体与电商精细分流 (数据面 GMedia + 控制面 🚀 手选主流)
   # Adobe (安装包/更新走 GMedia，账号验证走 🚀 手选主流)
   - DOMAIN-SUFFIX,adobe.io,GMedia
   - DOMAIN-SUFFIX,ccm-download.adobe.com,GMedia
@@ -831,7 +855,7 @@ rules:
   - DOMAIN-SUFFIX,heads4-ak-spotify-com.akamaized.net,DIRECT
   - RULE-SET,Spotify_domain,🚀 手选主流
 
-  # 14. 苹果、微软与通用代理规则集
+  # 13. 苹果、微软与通用代理规则集
   # AppleProxy (仅拦截顶部未放行的苹果非大陆服务 -> 走 AppleProxy 美区策略组)
   - RULE-SET,AppleProxy,AppleProxy
   # Apple 其余基础服务 -> 走 Apple 策略组 (默认首项为 DIRECT)
@@ -844,7 +868,7 @@ rules:
   - RULE-SET,GFW_domain,🚀 手选主流
   - RULE-SET,geolocation-!cn,🚀 手选主流
 
-  # 15. IP 规则与国内直连兜底
+  # 14. IP 规则与国内直连兜底
   - RULE-SET,google_ip,Google,no-resolve
   - RULE-SET,netflix_ip,GMedia,no-resolve
   - RULE-SET,telegram_ip,GMedia,no-resolve
@@ -854,15 +878,16 @@ rules:
 
 # 规则集
 rule-anchor:
-  ip: &ip { type: http, interval: 86400, behavior: ipcidr, format: yaml }
+  ip: &ip { type: http, interval: 86400, behavior: ipcidr, format: yaml, proxy: 🛡️ DoH容灾 }
   domain:
-    &domain { type: http, interval: 86400, behavior: domain, format: yaml }
+    &domain { type: http, interval: 86400, behavior: domain, format: yaml, proxy: 🛡️ DoH容灾 }
   class-yaml:
     &class-yaml {
       type: http,
       interval: 86400,
       behavior: classical,
       format: yaml,
+      proxy: 🛡️ DoH容灾,
     }
   class-text:
     &class-text {
