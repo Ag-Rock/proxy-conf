@@ -75,9 +75,9 @@
   - Clash 使用 `respect-rules`；Stash 保留 `follow-rule`、独立展开映射及引导 DNS。[Stash 官方 DNS 文档](https://stash.wiki/en/features/dns-server)
   - 节点 DNS（`proxy-server-nameserver`）使用 `223.5.5.5`、`119.29.29.29`，`yinlei.live`、`yinlei.art` 和 `captive.apple.com` 也定向至这两个国内 IP DNS。自建域名及国内 DNS 服务在主规则中明确直连，位于 `AgPrivate` 等远程规则集之前。
   - 海外 DoH 与 `raw.githubusercontent.com` 走前置的 `🛡️ DoH容灾`，依次选择 US+、CH+、CF 和 KKK 各地区组。24 个远程规则集统一声明通过该组下载，并用 GitHub Raw 分流规则覆盖遵循主规则的下载行为。其他 GitHub CDN 域名继续走 GMedia。Stash 是否实际读取规则提供者的 `proxy` 字段以客户端验证为准。
-  - 自建节点使用 `http://captive.apple.com/hotspot-detect.html` 检测实际代理连通性，每 300 秒主动检测（`lazy: false`），测试超时为 10 秒。Stash 需在实际 `.stoverride` 的六个自建节点上设置 `benchmark-url` 和 `benchmark-timeout`。DoH容灾保持 Cloudflare 测速地址，每 180 秒检测。
+  - 自建节点使用 `http://captive.apple.com/hotspot-detect.html` 检测实际代理连通性，每 300 秒主动检测（`lazy: false`），测试超时为 10 秒。Stash 需在实际 `.stoverride` 的七个自建节点上设置 `benchmark-url` 和 `benchmark-timeout`。US+ 新增 Hysteria2 节点，与原有四个 VLESS 节点一起自动测速。DoH容灾保持 Cloudflare 测速地址，每 180 秒检测。
 - **QX 默认解析**：使用阿里、腾讯 DoH，启用 `no-system` / `no-ipv6`。自建域名 `yinlei.live`、`yinlei.art`（根域名和子域名）、Apple 心跳域名以及国内 DoH 服务域名定向使用 `223.5.5.5`、`119.29.29.29` 两个 IP DNS。Apple、微软和游戏 CDN 的其他定向 DNS 使用阿里 DoH。QX 默认加密 DNS 会忽略未绑定域名的普通 DNS，但允许指定域名使用普通 DNS。
-- **QX 自建节点心跳与容灾**：六个本地 VLESS 节点分别通过 `server_check_url` 指定 Apple 心跳地址；US+、CH+ 使用 `check-interval=300`、`alive-checking=true`、`tolerance=150`，空闲时也会测速。全局 `server_check_timeout=5000` 为 QX 支持的上限，其他节点继续使用原有 Cloudflare 测速地址。`available` 型 DoH容灾优先 US+、CH+、CF 和 KKK 各地区组，依据请求触发检测。[QX 官方配置示例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)
+- **QX 自建节点心跳与容灾**：六个本地 VLESS 节点和一个 Hysteria2 节点分别通过 `server_check_url` 指定 Apple 心跳地址；US+、CH+ 使用 `check-interval=300`、`alive-checking=true`、`tolerance=150`，空闲时也会测速。Hysteria2 需要支持该协议的 QX 版本，使用 `tls-verification=true` 和 `tls-cert-sha256` 校验证书。全局 `server_check_timeout=5000` 为 QX 支持的上限，其他节点继续使用原有 Cloudflare 测速地址。`available` 型 DoH容灾优先 US+、CH+、CF 和 KKK 各地区组，依据请求触发检测。[QX 官方配置示例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)
 - **QX 引导规则**：`filter_local` 和 `Private.list` 均包含自建域名、国内 DNS 直连及海外 DNS、GitHub Raw 容灾规则。`Private.list` 的 Raw 规则优先于普通 GitHub CDN 分流。内置 DoH 和资源下载是否遵循普通分流规则需在实际 iOS 网络验证。
 - **QX 海外定向解析**：从 QX_AI、Finance、Private 中属于 AI / Banking 的明确域名及手选主流下的五个 Intercom 域名生成 Cloudflare DoH 映射，包括 Private Relay、Apple Intelligence 和 `.ai`。根域名与子域名分别声明，同一上游的重复父子域名会合并。
 - **边界**：QX 的关键词规则、远程通用规则及 geosite 不会被自动转换为 DNS 通配规则；未显式覆盖的域名仍用默认 DoH。代理连接通常由节点端解析目标域名，不能把本地 DNS 查询结果当作最终代理目标 IP。QX 内置 DNS 请求不保证服从普通代理规则，因此不承诺海外 DoH 自动通过节点访问；需要在实际 Wi-Fi/蜂窝网络验证可达性。[QX 官方示例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)
@@ -104,7 +104,7 @@
 | `OneDrive`                                                | `select`   | OneDrive 云盘同步专属策略组。                                                                                                          |
 | `Game`                                                    | `select`   | 任天堂 Switch 与 Xbox 联机大厅/外服商店策略组（游戏本体下载 CDN 已前置直连）。                                                         |
 | `🛡️ DoH容灾` | `fallback` | 海外 DoH 和 GitHub Raw 下载的故障转移组，优先 US+、CH+，其次 CF 和 KKK 各地区组，180 秒检测间隔。 |
-| `🇺🇸 US+` / `🇨🇭 CH+`                                       | `url-test` | 美国（4 个自建节点）/ 瑞士（2 个自建节点）自动测速组（按延迟自动优选，Apple 心跳地址，`lazy: false`，300 秒检测间隔，10 秒超时）。                                 |
+| `🇺🇸 US+` / `🇨🇭 CH+`                                       | `url-test` | 美国（4 个 VLESS、1 个 Hysteria2 节点）/ 瑞士（2 个自建节点）自动测速组（按延迟自动优选，Apple 心跳地址，`lazy: false`，300 秒检测间隔，10 秒超时）。 |
 | `🇺🇸 US` / `🇭🇰 HK` / `🇯🇵 JP` / `🇼🇸 TW` | `url-test` | 机场订阅对应国家/地区正则筛选自动测速组（自动剔除免费/试用/失联/高倍率节点）。                                                         |
 | `🏴‍☠️ CF`                                                   | `url-test` | 优选备份节点自动测速组。                                                                                                               |
 
@@ -206,6 +206,18 @@
          client-fingerprint: chrome,
          network: ws,
          ws-opts: { path: /us, headers: { Host: your.us4.domain } },
+       }
+     - {
+         name: 🇺🇸 美国-1 HY2,
+         type: hysteria2,
+         server: your.us1.domain,
+         port: 21443,
+         password: your-hy2-password,
+         obfs: salamander,
+         obfs-password: your-hy2-obfs-password,
+         sni: your.us1.domain,
+         fingerprint: "your-sha256-certificate-fingerprint",
+         skip-cert-verify: false,
        }
      - {
          name: 🇨🇭 瑞士-1,
@@ -367,6 +379,20 @@
            benchmark-url: "http://captive.apple.com/hotspot-detect.html",
            benchmark-timeout: 10,
            ws-opts: { path: /us, headers: { Host: your.us4.domain } },
+         }
+       - {
+           name: 🇺🇸 美国-1 HY2,
+           type: hysteria2,
+           server: your.us1.domain,
+           port: 21443,
+           auth: your-hy2-password,
+           obfs: salamander,
+           obfs-password: your-hy2-obfs-password,
+           sni: your.us1.domain,
+           server-cert-fingerprint: "your-sha256-certificate-fingerprint",
+           skip-cert-verify: false,
+           benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+           benchmark-timeout: 10,
          }
        - {
            name: 🇨🇭 瑞士-1,

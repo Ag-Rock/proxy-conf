@@ -52,6 +52,19 @@ proxies:
       benchmark-timeout: 10,
     }
   - {
+      name: 🇺🇸 美国-1 HY2,
+      server: 127.0.0.1,
+      port: 21443,
+      type: hysteria2,
+      auth: placeholder-password,
+      obfs: salamander,
+      obfs-password: placeholder-obfs-password,
+      sni: example.com,
+      skip-cert-verify: false,
+      benchmark-url: "http://captive.apple.com/hotspot-detect.html",
+      benchmark-timeout: 10,
+    }
+  - {
       name: 🇨🇭 瑞士-1,
       server: 127.0.0.1,
       port: 443,
@@ -518,7 +531,7 @@ proxy-groups:
       lazy: false,
       tolerance: 150,
       interval: 300,
-      proxies: [🇺🇸 美国-1, 🇺🇸 美国-2, 🇺🇸 美国-3, 🇺🇸 美国-4],
+      proxies: [🇺🇸 美国-1, 🇺🇸 美国-2, 🇺🇸 美国-3, 🇺🇸 美国-4, 🇺🇸 美国-1 HY2],
     }
   - {
       name: 🇨🇭 CH+,
