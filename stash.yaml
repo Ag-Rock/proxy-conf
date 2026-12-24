@@ -492,7 +492,7 @@ proxy-groups:
       type: select,
       use: [KKK],
       include-all: false,
-      filter: "^((?!(美|US|日本|JP|🇯🇵|台|TW|港|HK|瑞士|免费|试用|更新|海外|失联|异常)).)*$",
+      filter: "^((?!(美|US|日本|JP|🇯🇵|台|TW|港|HK|瑞士|免费|试用|套餐|官网|邮箱|剩余)).)*$",
     }
   # - {
   #     name: 🏎️ 速度优选,
@@ -501,7 +501,7 @@ proxy-groups:
   #     lazy: true,
   #     tolerance: 50,
   #     interval: 300,
-  #     filter: "(?=.*(美|US|(?i)States|American|港|HK|(?i)Hong|日本|JP|🇯🇵|(?i)Japan|台|TW|(?i)Taiwan))^((?!(免费|试用|更新|海外|失联|异常)).)*$",
+  #     filter: "(?=.*(美|US|(?i)States|American|港|HK|(?i)Hong|日本|JP|🇯🇵|(?i)Japan|台|TW|(?i)Taiwan))^((?!(免费|试用|套餐|官网|邮箱|剩余)).)*$",
   #   }
   # - {
   #     name: 🚑 故障转移,
@@ -526,7 +526,7 @@ proxy-groups:
       type: select,
       proxies: [🇺🇸 US+, 🇺🇸 US, 🇯🇵 JP, 🇭🇰 HK],
       use: [KKK],
-      filter: "(?i)^(?!.*(?:免费|试用|更新|失联|异常|剩余)).*(?:德国|英国|菲律宾|Germany|Frankfurt|United Kingdom|London|Philippines|🇩🇪|🇬🇧|🇵🇭|\\b(?:DE|UK|GB|PH)\\b)",
+      filter: "(?i)^(?!.*(?:免费|试用|套餐|官网|邮箱|剩余)).*(?:德国|英国|菲律宾|Germany|Frankfurt|United Kingdom|London|Philippines|🇩🇪|🇬🇧|🇵🇭|\\b(?:DE|UK|GB|PH)\\b)",
       icon: "https://raw.githubusercontent.com/Vbaethon/HOMOMIX/refs/heads/main/Icon/Color/Large/PayPal.png",
     }
   - {
@@ -534,7 +534,7 @@ proxy-groups:
       type: select,
       proxies: [🇨🇭 CH+],
       use: [KKK],
-      filter: "(?i)^(?!.*(?:免费|试用|更新|失联|异常|剩余)).*(?:瑞士|德国|英国|法国|荷兰|爱尔兰|Swiss|Switzerland|Germany|Frankfurt|United Kingdom|London|France|Netherlands|Ireland|🇨🇭|🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇮🇪|\\b(?:CH|DE|UK|GB|FR|NL|IE)\\b)",
+      filter: "(?i)^(?!.*(?:免费|试用|套餐|官网|邮箱|剩余)).*(?:瑞士|德国|英国|法国|荷兰|爱尔兰|Swiss|Switzerland|Germany|Frankfurt|United Kingdom|London|France|Netherlands|Ireland|🇨🇭|🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇮🇪|\\b(?:CH|DE|UK|GB|FR|NL|IE)\\b)",
       icon: "https://raw.githubusercontent.com/Vbaethon/HOMOMIX/refs/heads/main/Icon/Color/Large/Crypto.png",
     }
   - {
@@ -615,7 +615,7 @@ proxy-groups:
       lazy: true,
       tolerance: 100,
       interval: 600,
-      filter: "(?=.*(美|US|(?i)States|American))^((?!(免费|试用|更新|海外|剩余)).)*$",
+      filter: "(?=.*(美|US|(?i)States|American))^((?!(免费|试用|套餐|官网|邮箱|剩余)).)*$",
     }
   - {
       name: 🇭🇰 HK,
@@ -625,7 +625,7 @@ proxy-groups:
       lazy: true,
       tolerance: 100,
       interval: 600,
-      filter: "(?=.*(港|HK|(?i)Hong))^((?!(免费|试用|更新|海外|失联|剩余)).)*$",
+      filter: "(?=.*(港|HK|(?i)Hong))^((?!(免费|试用|套餐|官网|邮箱|剩余)).)*$",
     }
   - {
       name: 🇯🇵 JP,
@@ -635,7 +635,7 @@ proxy-groups:
       lazy: true,
       tolerance: 100,
       interval: 600,
-      filter: "(?=.*(日本|JP|🇯🇵|(?i)Japan))^((?!(免费|试用|更新|海外|剩余)).)*$",
+      filter: "(?=.*(日本|JP|🇯🇵|(?i)Japan))^((?!(免费|试用|套餐|官网|邮箱|剩余)).)*$",
     }
   - {
       name: 🇼🇸 TW,
@@ -645,7 +645,7 @@ proxy-groups:
       lazy: true,
       tolerance: 100,
       interval: 600,
-      filter: "(?=.*(台|TW|(?i)Taiwan))^((?!(免费|试用|更新|海外|剩余)).)*$",
+      filter: "(?=.*(台|TW|(?i)Taiwan))^((?!(免费|试用|套餐|官网|邮箱|剩余)).)*$",
     }
   - {
       name: 🏴‍☠️ CF,
@@ -835,7 +835,7 @@ rules:
 
   - GEOSITE,google,Google
 
-  # Netflix (视频流走 GMedia，主站/定位走 Google)
+  # Netflix (视频流走 GMedia，主站/定位走 🚀 手选主流)
   - DOMAIN-SUFFIX,nflxvideo.net,GMedia
   - DOMAIN-SUFFIX,nflxso.net,GMedia
   - DOMAIN-SUFFIX,nflxext.com,GMedia
